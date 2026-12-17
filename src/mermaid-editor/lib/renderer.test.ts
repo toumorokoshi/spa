@@ -79,6 +79,14 @@ describe('renderMermaid', () => {
   });
 });
 
+describe('agentflow support', () => {
+  it('supports parsing agentflow diagrams in mermaid v12', async () => {
+    const result = await mermaid.parse('agentflow\n  A[Start] --> B[End]');
+    expect(result).toBeDefined();
+    expect(result && result.diagramType).toBe('agentflow');
+  });
+});
+
 describe('cleanRenderedSvg', () => {
   it('removes empty edgeLabel elements while preserving labels with text', () => {
     const inputSvg = `

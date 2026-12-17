@@ -23,7 +23,7 @@
   "dependencies": {
     "@toumorokoshi/agent-host-protocol-ui": "^0.2.0",
     "marked": "^18.0.3",
-    "mermaid": "^11.17.2",
+    "mermaid": "^12.4.1",
     "preact": "^10.25.4",
     "temml": "^0.13.3",
     "turndown": "^7.2.4",
