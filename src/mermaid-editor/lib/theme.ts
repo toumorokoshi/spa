@@ -38,62 +38,28 @@ export const isDiagramLook = (value: string): value is DiagramLook => {
   return LOOK_OPTIONS.some((look) => look.id === value);
 };
 
-const getDarkEdgeLabelCss = (): string => `
-  .edgeLabel,
-  .edgeLabel .label,
-  .edgeLabel foreignObject,
-  .edgeLabel div,
-  .edgeLabel p,
-  .labelBkg {
-    background-color: transparent !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .edgeLabel:empty,
-  .edgeLabel:not(:has(span:not(:empty))),
-  .edgeLabel span:empty,
-  .edgeLabel span.edgeLabel:empty {
-    display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    width: 0 !important;
-    height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  .edgeLabel span.edgeLabel:not(:empty),
-  .edgeLabel span:not(:empty) {
-    background-color: #1e293b !important;
-    color: #f8fafc !important;
-    border: 1px solid #475569 !important;
-    border-radius: 9999px !important;
-    padding: 3px 10px !important;
-    font-size: 0.8rem !important;
-    font-weight: 500 !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
-    display: inline-block !important;
-    line-height: 1.2 !important;
-  }
-  .edgeLabel rect[width]:not([width="0"]) {
-    rx: 6px !important;
-    ry: 6px !important;
-    fill: #1e293b !important;
-    stroke: #475569 !important;
-    stroke-width: 1px !important;
-  }
-  .edgeLabel rect:not([width]),
-  .edgeLabel rect[width="0"] {
-    display: none !important;
-  }
-`;
+interface EdgeLabelPalette {
+  readonly backgroundColor: string;
+  readonly color: string;
+  readonly borderColor: string;
+  readonly boxShadow: string;
+}
 
-const getLightEdgeLabelCss = (): string => `
+const DARK_EDGE_LABEL_PALETTE: EdgeLabelPalette = {
+  backgroundColor: '#1e293b',
+  color: '#f8fafc',
+  borderColor: '#475569',
+  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.3)'
+};
+
+const LIGHT_EDGE_LABEL_PALETTE: EdgeLabelPalette = {
+  backgroundColor: '#ffffff',
+  color: '#1e293b',
+  borderColor: '#cbd5e1',
+  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.06)'
+};
+
+const buildEdgeLabelCss = (palette: EdgeLabelPalette): string => `
   .edgeLabel,
   .edgeLabel .label,
   .edgeLabel foreignObject,
@@ -107,8 +73,8 @@ const getLightEdgeLabelCss = (): string => `
     padding: 0 !important;
     margin: 0 !important;
   }
-  .edgeLabel:empty,
-  .edgeLabel:not(:has(span:not(:empty))),
+  g.edgeLabel:empty,
+  g.edgeLabel:not(:has(span:not(:empty), text:not(:empty))),
   .edgeLabel span:empty,
   .edgeLabel span.edgeLabel:empty {
     display: none !important;
@@ -124,22 +90,22 @@ const getLightEdgeLabelCss = (): string => `
   }
   .edgeLabel span.edgeLabel:not(:empty),
   .edgeLabel span:not(:empty) {
-    background-color: #ffffff !important;
-    color: #1e293b !important;
-    border: 1px solid #cbd5e1 !important;
+    background-color: ${palette.backgroundColor} !important;
+    color: ${palette.color} !important;
+    border: 1px solid ${palette.borderColor} !important;
     border-radius: 9999px !important;
     padding: 3px 10px !important;
     font-size: 0.8rem !important;
     font-weight: 500 !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+    box-shadow: ${palette.boxShadow} !important;
     display: inline-block !important;
     line-height: 1.2 !important;
   }
   .edgeLabel rect[width]:not([width="0"]) {
     rx: 6px !important;
     ry: 6px !important;
-    fill: #ffffff !important;
-    stroke: #cbd5e1 !important;
+    fill: ${palette.backgroundColor} !important;
+    stroke: ${palette.borderColor} !important;
     stroke-width: 1px !important;
   }
   .edgeLabel rect:not([width]),
@@ -150,9 +116,9 @@ const getLightEdgeLabelCss = (): string => `
 
 const getEdgeLabelCss = (theme: MermaidTheme): string => {
   if (theme === 'dark') {
-    return getDarkEdgeLabelCss();
+    return buildEdgeLabelCss(DARK_EDGE_LABEL_PALETTE);
   }
-  return getLightEdgeLabelCss();
+  return buildEdgeLabelCss(LIGHT_EDGE_LABEL_PALETTE);
 };
 
 const getRoundedThemeCss = (theme: MermaidTheme): string => `

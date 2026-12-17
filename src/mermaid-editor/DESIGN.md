@@ -44,5 +44,5 @@ Instead of failing ungracefully on syntax typos during active typing, `renderMer
 
 Mermaid generates empty `.edgeLabel` placeholder groups for connector edges that lack text labels, positioning them at `(0, 0)`. To prevent empty pill badge boxes and borders from rendering at the top-left origin:
 
-- Theme CSS hides empty edge labels via `:empty` and `:not(:has(span:not(:empty)))` pseudo-classes and scopes border, background, and padding styling strictly to non-empty text spans (`span:not(:empty)`).
+- Theme CSS hides empty edge labels via `:empty` and `g.edgeLabel:not(:has(span:not(:empty), text:not(:empty)))` (scoped to `g.edgeLabel` so inner `span.edgeLabel` elements containing `<p>` text are not hidden) and scopes border, background, and padding styling strictly to non-empty text spans (`span:not(:empty)`).
 - `cleanRenderedSvg` post-processes the rendered SVG markup to prune empty `.edgeLabel` nodes completely prior to clipboard export and DOM display.

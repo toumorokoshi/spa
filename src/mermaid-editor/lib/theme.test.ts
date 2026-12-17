@@ -69,3 +69,41 @@ describe('MermaidConfig builder', () => {
     expect(darkCfg.themeCSS).toContain('.labelBkg');
   });
 });
+
+describe('edge label visibility CSS', () => {
+  it('does not hide non-empty span.edgeLabel elements containing paragraph text', () => {
+    const cfg = getMermaidConfig('neutral', 'rounded');
+    expect(cfg.themeCSS).toContain(
+      'g.edgeLabel:not(:has(span:not(:empty), text:not(:empty)))'
+    );
+    expect(cfg.themeCSS).not.toMatch(/^\s*\.edgeLabel:not\(:has\(/m);
+
+    const doc = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg">
+        <g id="empty-edge" class="edgeLabel">
+          <g class="label"><foreignObject width="0" height="0">
+            <div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg"><span class="edgeLabel "></span></div>
+          </foreignObject></g>
+        </g>
+        <g id="labeled-edge" class="edgeLabel">
+          <g class="label"><foreignObject width="30" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" class="labelBkg"><span id="labeled-span" class="edgeLabel "><p>Yes</p></span></div>
+          </foreignObject></g>
+        </g>
+        <g id="svg-text-edge" class="edgeLabel">
+          <g class="label"><text class="edgeLabel">No</text></g>
+        </g>
+      </svg>`,
+      'image/svg+xml'
+    );
+
+    const hideSelector =
+      'g.edgeLabel:empty, g.edgeLabel:not(:has(span:not(:empty), text:not(:empty))), .edgeLabel span:empty, .edgeLabel span.edgeLabel:empty';
+    const hiddenEls = Array.from(doc.querySelectorAll(hideSelector));
+
+    expect(hiddenEls.some((el) => el.id === 'empty-edge')).toBe(true);
+    expect(hiddenEls.some((el) => el.id === 'labeled-edge')).toBe(false);
+    expect(hiddenEls.some((el) => el.id === 'labeled-span')).toBe(false);
+    expect(hiddenEls.some((el) => el.id === 'svg-text-edge')).toBe(false);
+  });
+});
